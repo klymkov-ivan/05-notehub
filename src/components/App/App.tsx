@@ -10,13 +10,13 @@ import { useDebouncedCallback } from "use-debounce";
 import NoteForm from "../NoteForm/NoteForm";
 
 export default function App() {
-  const [topic, setTopic] = useState("");
+  const [note, setNote] = useState("");
   const [page, setPage] = useState(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const { data, isLoading, isError, isSuccess } = useQuery({
-    queryKey: ["notes", topic, page],
-    queryFn: () => fetchNotes(topic, page),
+    queryKey: ["notes", note, page],
+    queryFn: () => fetchNotes(note, page),
     placeholderData: keepPreviousData,
   });
 
@@ -31,7 +31,7 @@ export default function App() {
   }
 
   const updateSearchWord = useDebouncedCallback((searchWord: string) => {
-    setTopic(searchWord);
+    setNote(searchWord);
     setPage(1);
   }, 300);
 

@@ -3,13 +3,13 @@ import css from "./NoteForm.module.css";
 import * as Yup from "yup";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createNote } from "../../services/noteService";
-import type { FormData } from "../../types/note";
+import type { NewNote } from "../../types/note";
 
 interface NoteFormProps {
   onClose: () => void;
 }
 
-const defaultValues: FormData = {
+const defaultValues: NewNote = {
   title: "",
   content: "",
   tag: "Todo",
@@ -30,7 +30,7 @@ export default function NoteForm({ onClose }: NoteFormProps) {
   const queryClient = useQueryClient();
 
   const createNoteMutate = useMutation({
-    mutationFn: (data: FormData) => createNote(data),
+    mutationFn: (data: NewNote) => createNote(data),
     onSuccess() {
       queryClient.invalidateQueries({ queryKey: ["notes"] });
       onClose();
@@ -41,8 +41,8 @@ export default function NoteForm({ onClose }: NoteFormProps) {
   });
 
   function handleSubmit(
-    values: FormData,
-    formikHelpers: FormikHelpers<FormData>
+    values: NewNote,
+    formikHelpers: FormikHelpers<NewNote>
   ) {
     createNoteMutate.mutate(values, {
       onSuccess: () => formikHelpers.resetForm(),

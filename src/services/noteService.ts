@@ -1,5 +1,5 @@
 import axios from "axios";
-import type { FormData, Note } from "../types/note";
+import type { NewNote, Note } from "../types/note";
 
 interface ResponseAPI {
   notes: Note[];
@@ -32,7 +32,7 @@ export async function fetchNotes(searchWord: string, page: number) {
   return res.data;
 }
 
-export async function createNote(data: FormData) {
+export async function createNote(data: NewNote) {
   const res = await axios.post<Note>("/notes", data);
   return res.data;
 }

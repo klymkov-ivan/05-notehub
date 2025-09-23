@@ -7,7 +7,7 @@ export interface Note {
   tag: string;
 }
 
-export interface FormData {
+export interface NewNote {
   title: string;
   content: string;
   tag: "Todo" | "Work" | "Personal" | "Meeting" | "Shopping";
