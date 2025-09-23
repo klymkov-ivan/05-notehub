@@ -1,41 +1,36 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+// src/components/SearchBox/SearchBox.tsx
+import { useEffect, useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
 import css from "./SearchBox.module.css";
-import { fetchSearchNotes } from "../../services/noteService";
-import type { NoteListResponse, Note } from "../../types/note";
 
-export default function SearchBox() {
-  const [searchQuery, setSearchQuery] = useState("");
+interface Props {
+  value: string;
+  onChange: (v: string) => void;
+}
 
-  const { data, isFetching } = useQuery<NoteListResponse>({
-    queryKey: ["notes", searchQuery],
-    queryFn: () => fetchSearchNotes(searchQuery),
-    placeholderData: keepPreviousData,
-  });
+export default function SearchBox({ value, onChange }: Props) {
+  const [text, setText] = useState(value);
 
-  const updateSearchQuery = useDebouncedCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value),
-    300
-  );
+  useEffect(() => {
+    setText(value);
+  }, [value]);
+
+  const notifyParent = useDebouncedCallback((v: string) => onChange(v), 300);
+
+  function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const v = event.target.value;
+    setText(v);
+    notifyParent(v);
+  }
 
   return (
-    <>
-      <input
-        className={css.input}
-        type="text"
-        value={searchQuery}
-        onChange={updateSearchQuery}
-        placeholder="Search posts"
-      />
-      {isFetching && <div>Loading posts...</div>}
-      {data?.notes && (
-        <ul>
-          {data.notes.map((note: Note) => (
-            <li key={note.id}>{note.title}</li>
-          ))}
-        </ul>
-      )}
-    </>
+    <input
+      className={css.input}
+      type="text"
+      value={text}
+      onChange={handleChange}
+      placeholder="Search notes…"
+      aria-label="Search notes"
+    />
   );
 }
