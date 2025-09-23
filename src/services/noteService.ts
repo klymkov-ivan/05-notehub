@@ -1,33 +1,43 @@
 import axios from "axios";
-import type { NewNote, NoteListResponse } from "../types/note";
+import type { FormData, Note } from "../types/note";
 
-const baseUrl = "https://notehub-public.goit.study/api/notes";
-const options = {
-  headers: {
-    Authorization: `Bearer ${import.meta.env.VITE_NOTES_API_KEY}`,
-  },
-};
+interface ResponseAPI {
+  notes: Note[];
+  totalPages: number;
+}
 
-export const fetchNotes = async () => {
-  const response = await axios.get(baseUrl, options);
-  return response.data;
-};
+interface OptionsAPI {
+  params: {
+    search: string;
+    page: number;
+    perPage: number;
+  };
+}
 
-export const createNote = async (newNote: NewNote) => {
-  const response = await axios.post(`${baseUrl}/${newNote}`, options);
-  return response.data;
-};
+axios.defaults.baseURL = "https://notehub-public.goit.study/api";
+axios.defaults.headers.common["Authorization"] = `Bearer ${
+  import.meta.env.VITE_NOTES_API_KEY
+}`;
 
-export const deleteNote = async (noteIdToDelete: string): Promise<void> => {
-  const response = await axios.delete(`${baseUrl}/${noteIdToDelete}`, options);
-  return response.data;
-};
-
-export const fetchSearchNotes = async (searchText: string) => {
-  const response = await axios.get<NoteListResponse>(baseUrl, {
+export async function fetchNotes(searchWord: string, page: number) {
+  const options: OptionsAPI = {
     params: {
-      q: searchText,
+      search: searchWord,
+      page: page,
+      perPage: 12,
     },
-  });
-  return response.data;
-};
+  };
+
+  const res = await axios.get<ResponseAPI>("/notes", options);
+  return res.data;
+}
+
+export async function createNote(data: FormData) {
+  const res = await axios.post<Note>("/notes", data);
+  return res.data;
+}
+
+export async function deleteNote(id: string) {
+  const res = await axios.delete<Note>(`/notes/${id}`);
+  return res.data;
+}

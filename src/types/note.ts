@@ -7,13 +7,8 @@ export interface Note {
   tag: string;
 }
 
-export interface NewNote {
+export interface FormData {
   title: string;
   content: string;
-  tag: string;
-}
-
-export interface NoteListResponse {
-  notes: Note[];
-  totalPages: number;
+  tag: "Todo" | "Work" | "Personal" | "Meeting" | "Shopping";
 }
