@@ -9,7 +9,6 @@ interface Props {
 }
 
 export default function Modal({ onClose, children }: Props) {
-  // Закриття по Escape
   useEffect(() => {
     const onEsc = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();

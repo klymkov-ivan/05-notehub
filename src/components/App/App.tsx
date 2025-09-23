@@ -5,6 +5,7 @@ import {
   useQueryClient,
   keepPreviousData,
 } from "@tanstack/react-query";
+import { useDebounce } from "use-debounce";
 import css from "./App.module.css";
 import SearchBox from "../SearchBox/SearchBox";
 import NoteList from "../NoteList/NoteList";
@@ -19,17 +20,17 @@ export default function App() {
   const [page, setPage] = useState(1);
   const perPage = 12;
   const [isModalOpen, setModalOpen] = useState(false);
-
-  const queryClient = useQueryClient();
+  const [debouncedQuery] = useDebounce(query, 300);
 
   useEffect(() => {
     setPage(1);
   }, [query]);
 
+  const queryClient = useQueryClient();
+
   const { data, isLoading, isError, isFetching } = useQuery<NoteListResponse>({
-    queryKey: ["notes", { page, perPage, search: query }],
-    // і в сам запит до бекенду
-    queryFn: () => fetchNotes({ page, perPage, search: query }),
+    queryKey: ["notes", { page, perPage, search: debouncedQuery }],
+    queryFn: () => fetchNotes({ page, perPage, search: debouncedQuery }),
     placeholderData: keepPreviousData,
   });
 
@@ -52,10 +53,12 @@ export default function App() {
   return (
     <div className={css.app}>
       <header className={css.toolbar}>
-        <SearchBox value={query} onChange={setQuery} />
+        <SearchBox onChange={setQuery} />
+
         {totalPages > 1 && (
           <Pagination page={page} totalPages={totalPages} onChange={setPage} />
         )}
+
         <button className={css.button} onClick={() => setModalOpen(true)}>
           Create note +
         </button>
@@ -75,6 +78,8 @@ export default function App() {
           />
 
           {!notes.length && !isFetching && <p>No notes found.</p>}
+
+          {isFetching && <div className={css.overlay}>Refreshing…</div>}
         </>
       )}
 

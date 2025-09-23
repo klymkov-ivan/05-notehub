@@ -3,7 +3,7 @@ import ReactPaginate from "react-paginate";
 import css from "./Pagination.module.css";
 
 interface Props {
-  page: number; // 1-based
+  page: number;
   totalPages: number;
   onChange: (page: number) => void;
 }
